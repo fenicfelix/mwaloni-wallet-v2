@@ -75,7 +75,9 @@ class MakePaymentService
             throw new \DomainException('A similar transaction has been processed.');
         }
 
-        $keyBlock = sha1($amountToSend . $request->post('account_number') . $service->id . now()->format('Ymd'));
+        // For daraja-paybill transactions, use account_reference as part of the unique key block
+        $uniqueReference = $request->post('account_reference') ?? '';
+        $keyBlock = sha1($amountToSend . $request->post('account_number') . $uniqueReference . $service->id . now()->format('Ymd'));
 
         if (Transaction::where('key_block', $keyBlock)->exists()) {
             Log::warning("Duplicate transaction blocked via key_block {$keyBlock}");
